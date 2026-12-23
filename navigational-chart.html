@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAPTAIN RICK'S NAVIGATIONAL CHART — AARPOTECH</title>
+<style>
+  :root{
+    --sea:#0a1420; --sea2:#0e1d30; --chart-line:rgba(88,140,180,.16);
+    --steel:#131a21; --steel2:#1b232b; --edge:#3a4046;
+    --brass:#d8b36a; --brass-dim:#8a6f3a;
+    --phos:#7dff9a; --phos-dim:#2e7d46;
+    --ink:#cfd8cf; --dim:#8b968c;
+    --mono:"Share Tech Mono","Courier New",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;color:var(--ink);font-family:var(--mono);
+       display:flex;justify-content:center;padding:14px;
+       background:
+         repeating-linear-gradient(0deg,transparent 0 27px,var(--chart-line) 27px 28px),
+         repeating-linear-gradient(90deg,transparent 0 27px,var(--chart-line) 27px 28px),
+         radial-gradient(1200px 700px at 50% 30%,var(--sea2),var(--sea));}
+  .unit{width:min(700px,100%);background:linear-gradient(180deg,var(--steel2),var(--steel));
+        border:2px solid var(--brass-dim);border-radius:14px;padding:18px 18px 22px;
+        box-shadow:0 0 0 4px #0a0d0f,0 18px 40px rgba(0,0,0,.65)}
+  .plate{text-align:center;border-bottom:1px solid var(--brass-dim);padding-bottom:10px;margin-bottom:14px;position:relative}
+  .plate h1{margin:0;font-size:clamp(19px,4.6vw,29px);letter-spacing:.12em;color:var(--brass);
+            text-shadow:0 0 12px rgba(216,179,106,.35)}
+  .plate .sub{font-size:11px;letter-spacing:.28em;color:var(--dim);margin-top:5px}
+  .rose{position:absolute;top:-4px;right:2px;width:44px;height:44px;opacity:.85;
+        animation:sway 14s ease-in-out infinite alternate}
+  @keyframes sway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+  .captain-wrap{text-align:center;margin:6px 0 4px}
+  #captainBtn{background:none;border:none;padding:0;cursor:pointer;border-radius:12px;line-height:0}
+  #captainBtn:focus-visible{outline:3px solid var(--phos);outline-offset:3px}
+  #captain{width:min(300px,78vw);border:3px solid var(--brass);border-radius:12px;
+          box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 18px rgba(216,179,106,.25);
+          transition:transform .15s ease, box-shadow .15s ease}
+  #captainBtn:hover #captain,#captainBtn:active #captain{transform:scale(1.02);
+          box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 26px rgba(125,255,154,.45)}
+  .captain-line{margin-top:10px;font-size:clamp(14px,3.4vw,17px);color:var(--phos);letter-spacing:.06em;
+                text-shadow:0 0 10px rgba(125,255,154,.35)}
+  .captain-line small{display:block;color:var(--dim);font-size:11px;letter-spacing:.18em;margin-top:3px}
+  form{margin-top:16px}
+  .searchrow{display:flex;gap:8px;flex-wrap:wrap}
+  #q{flex:1 1 240px;font-family:var(--mono);font-size:17px;color:var(--phos);
+     background:#070d08;border:1px solid var(--phos-dim);border-radius:8px;padding:13px 14px;min-width:0}
+  #q::placeholder{color:#4d6b52}
+  #q:focus{outline:2px solid var(--phos-dim)}
+  button{font-family:var(--mono);font-size:13px;letter-spacing:.12em;cursor:pointer;
+         background:#2b3036;color:var(--ink);border:1px solid var(--edge);border-radius:8px;
+         padding:11px 14px}
+  button:active{transform:translateY(1px)}
+  #plot{flex:0 1 auto;background:#14301c;border-color:var(--phos-dim);color:var(--phos);
+        font-size:15px;padding:13px 20px}
+  .logline{margin-top:10px;background:#0a0f0b;border:1px solid var(--edge);border-radius:8px;
+           padding:9px 12px;font-size:13px;line-height:1.5;min-height:20px}
+  .logline b{color:var(--brass);letter-spacing:.12em}
+  .sect{margin-top:18px}
+  .sect h2{margin:0 0 8px;font-size:12px;letter-spacing:.25em;color:var(--dim)}
+  .engines{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+  .eng{position:relative;text-align:left;padding:12px 12px 10px;background:#10161d}
+  .eng .nm{font-size:15px;letter-spacing:.08em;color:var(--ink)}
+  .eng .ds{font-size:10.5px;color:var(--dim);letter-spacing:.05em;margin-top:3px;line-height:1.45}
+  .eng.sel{border-color:var(--brass);background:#1a2330;box-shadow:0 0 10px rgba(216,179,106,.35)}
+  .eng.sel .nm{color:var(--brass)}
+  .eng .home-tag{display:none;position:absolute;top:-9px;right:8px;background:var(--brass);color:#141414;
+                 font-size:9.5px;letter-spacing:.14em;padding:2px 7px;border-radius:6px}
+  .eng.sel .home-tag.on{display:block}
+  .ports{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+  .ports a{display:block;text-decoration:none;font-family:var(--mono);font-size:13px;letter-spacing:.1em;
+           color:var(--ink);background:#10161d;border:1px solid var(--edge);border-radius:8px;padding:12px}
+  .ports a:hover{border-color:var(--brass-dim);color:var(--brass)}
+  .ports a small{display:block;color:var(--dim);font-size:10.5px;letter-spacing:.05em;margin-top:3px}
+  .honest{margin-top:18px;border:1px solid var(--edge);border-radius:8px;padding:10px 12px;
+          font-size:12px;line-height:1.6;color:#a7b3a7;background:#101312}
+  .honest b{color:var(--brass);letter-spacing:.15em}
+  .foot{margin-top:14px;text-align:center;font-size:11px;letter-spacing:.2em;color:var(--dim)}
+</style>
+</head>
+<body>
+<div class="unit">
+  <div class="plate">
+    <svg class="rose" viewBox="0 0 100 100" aria-hidden="true">
+      <g fill="#d8b36a">
+        <polygon points="50,2 56,44 98,50 56,56 50,98 44,56 2,50 44,44"/>
+        <polygon points="50,20 53,47 80,50 53,53 50,80 47,53 20,50 47,47" fill="#8a6f3a"/>
+        <circle cx="50" cy="50" r="5" fill="#0a1420" stroke="#d8b36a" stroke-width="2"/>
+      </g>
+    </svg>
+    <h1>CAPTAIN RICK'S NAVIGATIONAL CHART</h1>
+    <div class="sub">SIX ENGINES &middot; ONE CHART &middot; GOOGLE AT THE HELM &middot; SS DOOBER &middot; AARPOTECH</div>
+  </div>
+
+  <div class="captain-wrap">
+    <button id="captainBtn" type="button" title="Point to Captain Rick — he will find it for you">
+      <img id="captain" src="captain-rick.jpg" alt="Captain Rick on the bridge of the SS Doober, pointing straight at you">
+    </button>
+    <div class="captain-line">&ldquo;Point to Captain Rick and he will find it for you.&rdquo;
+      <small>TAP THE CAPTAIN TO SEARCH WITH THE ENGINE YOU'VE SET</small>
+    </div>
+  </div>
+
+  <form id="searchForm" autocomplete="off">
+    <div class="searchrow">
+      <input id="q" type="text" placeholder="What are we looking for, Captain?" aria-label="Search query">
+      <button id="plot" type="submit">&#9875; PLOT A COURSE</button>
+    </div>
+  </form>
+  <div class="logline" id="logline"><b>COURSE SET</b> &mdash; GOOGLE, the home base. Type a search, then plot a course &mdash; or point to the Captain.</div>
+
+  <div class="sect">
+    <h2>SIX COURSES PLOTTED &mdash; PICK YOUR ENGINE</h2>
+    <div class="engines" id="engines"></div>
+  </div>
+
+  <div class="sect">
+    <h2>HOME PORTS &mdash; QUICK BEARINGS</h2>
+    <div class="ports">
+      <a href="https://ebay.io/m/9rgzm8" target="_blank" rel="noopener">eBay Store<small>Shop AARPOTECH on eBay</small></a>
+      <a href="https://github.com/aarpotech1" target="_blank" rel="noopener">GitHub<small>github.com/aarpotech1</small></a>
+      <a href="https://www.youtube.com/@AArpotech1" target="_blank" rel="noopener">YouTube<small>@AArpotech1</small></a>
+      <a href="https://gofund.me/7d165f8b" target="_blank" rel="noopener">GoFundMe<small>A little donation helps</small></a>
+    </div>
+  </div>
+
+  <div class="honest">
+    <b>HOW THIS CHART WORKS</b><br>
+    This is Captain Rick's own front door to the web's search engines &mdash; six of them,
+    compiled into one chart, with <b style="color:var(--phos)">Google as the home base</b>.
+    The searches themselves are run by the engine you pick: when you plot a course, your
+    query goes straight to that engine and its results open in a new tab. This page records
+    nothing and sends nothing anywhere on its own.
+  </div>
+
+  <div class="foot">CAPTAIN RICK'S NAVIGATIONAL CHART, BY AARPOTECH</div>
+</div>
+
+<script>
+"use strict";
+/* ==== CORE LOGIC (pure — no DOM; exercised in node at build time) ==== */
+function enc(q){ return encodeURIComponent(q); }
+var ENGINES = {
+  google:    { name:"Google",     tag:"THE HOME BASE", desc:"The helm. Default course on every voyage.",
+               build:function(q){ return "https://www.google.com/search?q=" + enc(q); } },
+  bing:      { name:"Bing",       tag:"MICROSOFT'S COURSE", desc:"Microsoft's chart of the same waters.",
+               build:function(q){ return "https://www.bing.com/search?q=" + enc(q); } },
+  duckduckgo:{ name:"DuckDuckGo", tag:"THE QUIET COURSE", desc:"Runs without tracking the ship.",
+               build:function(q){ return "https://duckduckgo.com/?q=" + enc(q); } },
+  yahoo:     { name:"Yahoo",      tag:"THE OLD HARBOR", desc:"One of the first ports on the web.",
+               build:function(q){ return "https://search.yahoo.com/search?p=" + enc(q); } },
+  brave:     { name:"Brave",      tag:"ITS OWN CHART", desc:"Plotted from Brave's own index.",
+               build:function(q){ return "https://search.brave.com/search?q=" + enc(q); } },
+  startpage: { name:"Startpage",  tag:"GOOGLE, PRIVATELY", desc:"Google's results, fetched quietly.",
+               build:function(q){ return "https://www.startpage.com/sp/search?query=" + enc(q); } }
+};
+var HOME_ENGINE = "google";
+function buildSearchURL(engineKey, q){
+  var e = ENGINES[engineKey] || ENGINES[HOME_ENGINE];
+  return e.build(String(q == null ? "" : q));
+}
+/* ==== END CORE LOGIC ==== */
+
+/* ==== PAGE WIRING (browser only) ==== */
+if (typeof document !== "undefined" && document.getElementById) {
+  var selected = HOME_ENGINE;
+  var qEl = document.getElementById("q");
+  var logEl = document.getElementById("logline");
+  var enginesEl = document.getElementById("engines");
+
+  Object.keys(ENGINES).forEach(function(key){
+    var e = ENGINES[key];
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "eng";
+    b.id = "eng-" + key;
+    b.innerHTML = '<span class="home-tag">&#9875; HOME BASE</span>' +
+                  '<span class="nm">' + e.name + '</span>' +
+                  '<span class="ds" style="display:block">' + e.tag + " — " + e.desc + '</span>';
+    if (key === HOME_ENGINE) b.querySelector(".home-tag").classList.add("on");
+    b.addEventListener("click", function(){ selectEngine(key, true); });
+    enginesEl.appendChild(b);
+  });
+
+  function paintSelection(){
+    Object.keys(ENGINES).forEach(function(key){
+      document.getElementById("eng-" + key).classList.toggle("sel", key === selected);
+    });
+  }
+  function log(html){ logEl.innerHTML = html; }
+
+  function selectEngine(key, run){
+    if (!ENGINES[key]) key = HOME_ENGINE;
+    selected = key;
+    paintSelection();
+    var e = ENGINES[key];
+    log("<b>COURSE SET</b> &mdash; " + e.name.toUpperCase() +
+        (key === HOME_ENGINE ? ", the home base." : " &mdash; " + e.tag.toLowerCase() + "."));
+    if (run) plotCourse();
+  }
+
+  function plotCourse(){
+    var q = qEl.value.replace(/^\s+|\s+$/g, "");
+    if (!q){
+      log("<b>NO COURSE TO PLOT</b> &mdash; type what you're looking for first, Captain.");
+      qEl.focus();
+      return false;
+    }
+    var url = buildSearchURL(selected, q);
+    log("<b>COURSE PLOTTED</b> &mdash; " + ENGINES[selected].name +
+        " is finding &ldquo;" + q.replace(/</g, "&lt;") + "&rdquo; for you. Results opening in a new tab.");
+    window.open(url, "_blank", "noopener");
+    return true;
+  }
+
+  document.getElementById("searchForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    plotCourse();
+  });
+  document.getElementById("captainBtn").addEventListener("click", function(){ plotCourse(); });
+
+  paintSelection();
+}
+</script>
+</body>
+</html>
