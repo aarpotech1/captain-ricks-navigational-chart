@@ -1,0 +1,92 @@
+THE CAPTAIN'S COMPILED NOTES — CAPTAIN RICK'S NAVIGATIONAL CHART
+====================================================================
+Compiled and edited under the Captain's Notes Law (December 23,
+2026): "All my notes will be compiled and edited and accordingly
+distributed through each file." The Captain's own notes for this
+build, gathered from the loose note papers in this folder into
+one record, distributed with the build's papers. Each note stands
+under its own name below; the originals remain in the folder as
+the working papers. Credits and thanks for this build stand in
+CREDITS.txt in this folder.
+
+Compiled from:
+  - BUILD-NOTES.txt
+====================================================================
+
+
+
+--------------------------------------------------------------------
+SOURCE NOTE: BUILD-NOTES.txt
+--------------------------------------------------------------------
+
+CAPTAIN RICK'S NAVIGATIONAL CHART — BUILD NOTES
+AARPOTECH · built 2026-12-23
+
+WHAT WAS BUILT
+--------------
+navigational-chart.html — one file, styled as a ship's
+navigational chart on the SS Doober bridge: deep-sea chart-grid
+background, brass name plate, a slowly swaying compass rose,
+and Captain Rick's picture in a brass frame. The only network
+contact the page ever makes is the search you send it on —
+results open in a new tab (google.com/search is never framed;
+Google blocks framing, so courses open properly instead).
+
+captain-rick.jpg — the Captain's picture, shipped in the same
+folder and referenced by the page (the Weather Monitor
+pattern): Captain Rick on the SS Doober bridge, pointing
+straight at the viewer.
+
+1. THE SEARCH BOX — "PLOT A COURSE"
+   - One big search box. PLOT A COURSE (or Enter) runs the
+     query through the engine currently set and opens its
+     results in a new tab (window.open, noopener).
+   - Empty box: no course plotted; the log line says so and
+     focus returns to the box.
+
+2. SIX ENGINES, GOOGLE AT THE HELM (Rick's upgrade order:
+   "Compile six search engines into one using Google as your
+   home base.")
+   - Google is the home base: HOME_ENGINE in the core logic,
+     selected on load, its button carrying the HOME BASE tag.
+   - The six, each building its own correct URL pattern with
+     encodeURIComponent on the query:
+       Google     https://www.google.com/search?q=
+       Bing       https://www.bing.com/search?q=
+       DuckDuckGo https://duckduckgo.com/?q=
+       Yahoo      https://search.yahoo.com/search?p=   (p, not q)
+       Brave      https://search.brave.com/search?q=
+       Startpage  https://www.startpage.com/sp/search?query=
+   - Tapping an engine button sets that course (button lights
+     brass, log line confirms); if a query is already typed,
+     the tap also runs it through that engine.
+   - An unknown engine key falls back to Google, the home base.
+
+3. POINT TO CAPTAIN RICK (Rick's idea, his line on the page)
+   - "Just point to Captain Rick and he will find it for you."
+   - The Captain's picture is a real button: tap/click it (or
+     focus it and press Enter/Space) and the search runs with
+     the engine currently set — Google if none was picked.
+
+4. HOME PORTS — QUICK BEARINGS
+   - eBay store https://ebay.io/m/9rgzm8 · GitHub
+     github.com/aarpotech1 · YouTube @AArpotech1 · GoFundMe
+     https://gofund.me/7d165f8b — plain links, new tab.
+
+5. HONEST LABELING
+   - The page states it plainly: the searches are run by the
+     engines themselves; this chart is the Captain's own front
+     door to them. The page records nothing and sends nothing
+     on its own.
+
+VERIFICATION (build day)
+------------------------
+- Page script extracted and passed `node --check`.
+- URL building exercised in node for all six engines against
+  the query "rock & roll 100%? café #1 +more": every pattern
+  matched exactly, with spaces, &, %, ?, #, + and accented
+  characters correctly percent-encoded; a plain-space query
+  ("ss doober") encoded as ss%20doober; an unknown engine key
+  fell back to the Google home base. All assertions passed.
+- The page was not driven in a live browser at build time;
+  first open is the visual check, per house practice.
