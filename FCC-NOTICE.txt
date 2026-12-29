@@ -1,0 +1,10 @@
+"FCC NOTICE — RECEIVE-ONLY SOFTWARE. This program is software only. It
+
+Captain Rick's Navigational Chart is a search page: it
+receives and displays, it does not transmit on any radio
+frequency. The searches themselves are run by the engine
+you pick, on that engine's own site, in a new tab. The
+Library course searches only the index compiled into the
+Chart and points to the house's own shelves.
+
+AARPOTECH — for AI and human learning only.
