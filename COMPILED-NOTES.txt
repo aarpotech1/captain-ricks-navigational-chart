@@ -90,3 +90,22 @@ VERIFICATION (build day)
   fell back to the Google home base. All assertions passed.
 - The page was not driven in a live browser at build time;
   first open is the visual check, per house practice.
+
+RECOMPILE — Dec 29, 2026, by Sunny at the Captain's word
+("recompile that and make it work" — the Chart as the
+encyclopedia's search engine):
+  - library-index.js compiled aboard: 4,000+ bearings — the
+    library's 127 documents, their section headings, and the
+    Dictionary's 3,386 headwords, each pointing to its place
+    in the stacks (the bench library on GitHub). The Chart
+    carries the catalog; the library carries the books.
+  - TWO NEW COURSES: THE LIBRARY (the house's own shelves,
+    searched in the page, results listed with their links)
+    stands FIRST; the LIBRARY OF CONGRESS course searches the
+    national library's own catalog. The original six engines
+    stand unchanged; Google remains the home base.
+  - Tested by Sunny in node: fractions -> Terry's Math;
+    photosynthesis -> the Science shelf; consideration and
+    xylophone -> the Dictionary; the Congress course builds
+    its true URL. Where the shelves hold nothing, the Chart
+    says so plainly and offers the other courses.

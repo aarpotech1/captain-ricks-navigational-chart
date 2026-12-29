@@ -58,6 +58,9 @@
   .logline b{color:var(--brass);letter-spacing:.12em}
   .sect{margin-top:18px}
   .sect h2{margin:0 0 8px;font-size:12px;letter-spacing:.25em;color:var(--dim)}
+  .libhit{display:block;padding:7px 10px;border:1px solid #2b4356;margin:5px 0;color:#cfe3f5;text-decoration:none;background:#0d1b29}
+  .libhit b{color:#ffd98a}
+  .libhit small{display:block;color:#8fb0cc}
   .engines{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
   .eng{position:relative;text-align:left;padding:12px 12px 10px;background:#10161d}
   .eng .nm{font-size:15px;letter-spacing:.08em;color:var(--ink)}
@@ -89,7 +92,7 @@
       </g>
     </svg>
     <h1>CAPTAIN RICK'S NAVIGATIONAL CHART</h1>
-    <div class="sub">SIX ENGINES &middot; ONE CHART &middot; GOOGLE AT THE HELM &middot; SS DOOBER &middot; AARPOTECH</div>
+    <div class="sub">EIGHT COURSES &middot; ONE CHART &middot; THE LIBRARY FIRST &middot; GOOGLE AT THE HELM &middot; SS DOOBER &middot; AARPOTECH</div>
   </div>
 
   <div class="captain-wrap">
@@ -109,8 +112,13 @@
   </form>
   <div class="logline" id="logline"><b>COURSE SET</b> &mdash; GOOGLE, the home base. Type a search, then plot a course &mdash; or point to the Captain.</div>
 
+  <div class="sect" id="libsect" style="display:none">
+    <h2>THE LIBRARY &mdash; THE HOUSE'S OWN SHELVES</h2>
+    <div id="libresults"></div>
+  </div>
+
   <div class="sect">
-    <h2>SIX COURSES PLOTTED &mdash; PICK YOUR ENGINE</h2>
+    <h2>EIGHT COURSES PLOTTED &mdash; PICK YOUR ENGINE</h2>
     <div class="engines" id="engines"></div>
   </div>
 
@@ -136,11 +144,16 @@
   <div class="foot">CAPTAIN RICK'S NAVIGATIONAL CHART, BY AARPOTECH</div>
 </div>
 
+<script src="library-index.js"></script>
 <script>
 "use strict";
 /* ==== CORE LOGIC (pure — no DOM; exercised in node at build time) ==== */
 function enc(q){ return encodeURIComponent(q); }
 var ENGINES = {
+  library:   { name:"The Library", tag:"THE HOUSE'S OWN SHELVES", desc:"Searches the district's library first \u2014 127 documents and the Dictionary \u2014 and points to the shelf.", local:true,
+               build:function(q){ return ""; } },
+  loc:       { name:"Library of Congress", tag:"THE WORLD'S LIBRARY", desc:"The national library's own catalog, through the same chart.",
+               build:function(q){ return "https://www.loc.gov/search/?q=" + enc(q); } },
   google:    { name:"Google",     tag:"THE HOME BASE", desc:"The helm. Default course on every voyage.",
                build:function(q){ return "https://www.google.com/search?q=" + enc(q); } },
   bing:      { name:"Bing",       tag:"MICROSOFT'S COURSE", desc:"Microsoft's chart of the same waters.",
@@ -158,6 +171,24 @@ var HOME_ENGINE = "google";
 function buildSearchURL(engineKey, q){
   var e = ENGINES[engineKey] || ENGINES[HOME_ENGINE];
   return e.build(String(q == null ? "" : q));
+}
+function searchLibrary(q){
+  var words = String(q == null ? "" : q).toLowerCase().split(/[^a-z0-9]+/).filter(function(w){ return w.length > 1; });
+  if (!words.length || typeof LIBRARY_INDEX === "undefined") return [];
+  var scored = [];
+  for (var i = 0; i < LIBRARY_INDEX.length; i++){
+    var e = LIBRARY_INDEX[i], t = e.t.toLowerCase(), score = 0;
+    for (var j = 0; j < words.length; j++){
+      var w = words[j];
+      if (t === w) score += 100;
+      else if (t.indexOf(w) === 0) score += 40;
+      else if (t.indexOf(w) >= 0) score += 15;
+      else if (e.s.toLowerCase().indexOf(w) >= 0) score += 3;
+    }
+    if (score > 0) scored.push({ e: e, score: score });
+  }
+  scored.sort(function(a, b){ return b.score - a.score; });
+  return scored.slice(0, 25).map(function(x){ return x.e; });
 }
 /* ==== END CORE LOGIC ==== */
 
@@ -205,6 +236,22 @@ if (typeof document !== "undefined" && document.getElementById) {
       log("<b>NO COURSE TO PLOT</b> &mdash; type what you're looking for first, Captain.");
       qEl.focus();
       return false;
+    }
+    if (selected === "library"){
+      var hits = searchLibrary(q);
+      var sect = document.getElementById("libsect");
+      var box = document.getElementById("libresults");
+      sect.style.display = "block";
+      if (!hits.length){
+        box.innerHTML = '<div class="libhit"><b>Not on our shelves yet</b><small>The library says so plainly \u2014 try the Library of Congress course, or Google.</small></div>';
+        log("<b>THE LIBRARY</b> &mdash; nothing on the shelves for &ldquo;" + q.replace(/</g, "&lt;") + "&rdquo; yet, Captain.");
+      } else {
+        box.innerHTML = hits.map(function(h){
+          return '<a class="libhit" target="_blank" rel="noopener" href="' + h.u + '"><b>' + h.t + '</b><small>' + h.s + ' \u2014 on the shelf in the bench library</small></a>';
+        }).join("");
+        log("<b>THE LIBRARY</b> &mdash; " + hits.length + " bearing" + (hits.length === 1 ? "" : "s") + " found on the house's shelves for &ldquo;" + q.replace(/</g, "&lt;") + "&rdquo;. Tap one to open it in the stacks.");
+      }
+      return true;
     }
     var url = buildSearchURL(selected, q);
     log("<b>COURSE PLOTTED</b> &mdash; " + ENGINES[selected].name +
